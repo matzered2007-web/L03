@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="XPeng L03" />
+  <meta name="theme-color" content="#06070a" />
+  <title>XPeng L03 Companion — 400V Route &amp; Laden</title>
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: #10131a;
+      --surface-2: #171c26;
+      --surface-3: #1e2533;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f6fa;
+      --muted: #98a2b3;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.16);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.15);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.16);
+      --red: #ff453a;
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      --safe-left: env(safe-area-inset-left, 12px);
+      --safe-right: env(safe-area-inset-right, 12px);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding:
+        calc(var(--safe-top) + 8px)
+        calc(var(--safe-right) + 14px)
+        calc(var(--safe-bottom) + 16px)
+        calc(var(--safe-left) + 14px);
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 12px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0a84ff, #005bb5);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(10, 132, 255, 0.28);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(10, 132, 255, 0.35);
+    }
+
+    /* Main Tabs */
+    .main-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    /* Landscape Two-Column Cockpit */
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1.25fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .cockpit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #64b5ff;
+    }
+
+    .chip.green {
+      background: var(--green-soft);
+      color: #69e88a;
+    }
+
+    .chip.orange {
+      background: var(--orange-soft);
+      color: #ffbe55;
+    }
+
+    /* Sliders & Inputs */
+    .control-row {
+      margin-bottom: 14px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 13.5px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .control-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #64b5ff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 24px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .preset-btn.active, .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-box label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .input-box input, .input-box select {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 13.5px;
+      outline: none;
+      width: 100%;
+    }
+
+    .input-box input:focus, .input-box select:focus {
+      border-color: var(--accent);
+    }
+
+    /* KPI Summary Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Stop Timeline */
+    .stop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stop-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stop-index {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: #64b5ff;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+
+    .stop-index.start {
+      background: var(--green-soft);
+      color: #69e88a;
+    }
+
+    .stop-index.goal {
+      background: var(--orange-soft);
+      color: #ffbe55;
+    }
+
+    .stop-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .stop-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stop-right {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stop-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffbe55;
+    }
+
+    .stop-soc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* 400V Charging Curve Bar */
+    .curve-bars {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 110px;
+      padding-top: 12px;
+    }
+
+    .curve-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .curve-bar {
+      width: 100%;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #0a84ff, #2f5597);
+      min-height: 8px;
+      transition: height 0.2s ease;
+    }
+
+    .curve-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Saved Stops / Log */
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 69, 58, 0.35);
+      background: rgba(255, 69, 58, 0.12);
+      color: #ff7870;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .station-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .spec-table td {
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .spec-table td:first-child {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">L03</div>
+        <div>
+          <div class="brand-title">XPeng L03 Companion</div>
+          <div class="brand-sub" id="modelSubtitle">400V Architektur · 70,4 kWh nutzbar · Max. 236 kW DC</div>
+        </div>
+      </div>
+
+      <div class="pill-group" id="trimSelector">
+        <button class="pill-btn" data-trim="sr">RWD Standard (57,6 kWh)</button>
+        <button class="pill-btn active" data-trim="lr">RWD Long Range (70,4 kWh)</button>
+        <button class="pill-btn" data-trim="awd">AWD Performance (70,4 kWh)</button>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="main-tabs">
+      <button class="tab-btn active" data-tab="route">Routen &amp; Ladestopps</button>
+      <button class="tab-btn" data-tab="stations">Ladestationen &amp; Tarife</button>
+      <button class="tab-btn" data-tab="specs">400V Fahrzeugdaten</button>
+    </nav>
+
+    <!-- TAB 1: ROUTE & CHARGING PLANNER -->
+    <section id="tab-route" class="cockpit-grid">
+      <!-- Left Column: Inputs -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Strecke &amp; Fahrzeugzustand</span>
+            <span class="chip" id="usableChip">70,4 kWh nutzbar</span>
+          </div>
+
+          <div class="form-grid-2 control-row">
+            <div class="input-box">
+              <label for="startPlace">Startort (optional)</label>
+              <input id="startPlace" type="text" placeholder="z. B. Bielefeld" value="Bielefeld" />
+            </div>
+            <div class="input-box">
+              <label for="endPlace">Zielort (optional)</label>
+              <input id="endPlace" type="text" placeholder="z. B. Grindelwald" value="Grindelwald" />
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-top">
+              <span class="control-label">Gesamtdistanz</span>
+              <span class="control-val" id="distVal">780 km</span>
+            </div>
+            <input id="distRange" type="range" min="50" max="1400" step="10" value="780" />
+            <div class="preset-row">
+              <button class="preset-btn" data-dist="120">120 km Pendel</button>
+              <button class="preset-btn" data-dist="380">380 km Tagestrip</button>
+              <button class="preset-btn active" data-dist="780">780 km Langstrecke</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-top">
+              <span class="control-label">Start-Ladestand (SoC)</span>
+              <span class="control-val" id="startSocVal">90 %</span>
+            </div>
+            <input id="startSocRange" type="range" min="10" max="100" step="5" value="90" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-top">
+              <span class="control-label">Ziel-Reserve am Zielort</span>
+              <span class="control-val" id="goalSocVal">15 %</span>
+            </div>
+            <input id="goalSocRange" type="range" min="5" max="50" step="5" value="15" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-top">
+              <span class="control-label">Realverbrauch</span>
+              <span class="control-val" id="consVal">18,5 kWh/100km</span>
+            </div>
+            <input id="consRange" type="range" min="13" max="28" step="0.5" value="18.5" />
+            <div class="preset-row">
+              <button class="preset-btn" data-cons="15.5">Landstraße (15,5)</button>
+              <button class="preset-btn active" data-cons="18.5">Autobahn 125 (18,5)</button>
+              <button class="preset-btn" data-cons="22.5">Winter / 140+ (22,5)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">400V Ladestrategie</span>
+            <span class="chip orange">400V DC</span>
+          </div>
+
+          <div class="control-row">
+            <div class="control-top">
+              <span class="control-label">Laden an der Säule bis</span>
+              <span class="control-val" id="targetSocVal">80 %</span>
+            </div>
+            <input id="targetSocRange" type="range" min="50" max="100" step="5" value="80" />
+            <div class="preset-row">
+              <button class="preset-btn" data-target="70">70 % (Schnell)</button>
+              <button class="preset-btn active" data-target="80">80 % (Sweetspot)</button>
+              <button class="preset-btn" data-target="90">90 % (Lang-Etappe)</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2 control-row">
+            <div class="input-box">
+              <label for="chargerKw">Säulenleistung (HPC)</label>
+              <select id="chargerKw">
+                <option value="150">150 kW HPC</option>
+                <option value="200">200 kW HPC</option>
+                <option value="300" selected>300+ kW HPC (Auto begrenzt 400V)</option>
+                <option value="50">50 kW Tripel/DC</option>
+              </select>
+            </div>
+            <div class="input-box">
+              <label for="avgSpeed">Ø Reisegeschwindigkeit</label>
+              <select id="avgSpeed">
+                <option value="95">95 km/h (Flüssig / Land)</option>
+                <option value="110" selected>110 km/h (Autobahn realistisch)</option>
+                <option value="125">125 km/h (Zügig)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-top">
+              <span class="control-label">DC-Ladepreis</span>
+              <span class="control-val" id="priceVal">0,49 €/kWh</span>
+            </div>
+            <input id="priceRange" type="range" min="0.29" max="0.89" step="0.01" value="0.49" />
+            <div class="preset-row">
+              <button class="preset-btn" data-price="0.39">Abo / Aktion (0,39 €)</button>
+              <button class="preset-btn active" data-price="0.49">Standard (0,49 €)</button>
+              <button class="preset-btn" data-price="0.69">Ad-hoc Roaming (0,69 €)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Plan & Stops -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Routenübersicht</span>
+            <span class="chip green" id="stopsBadge">2 Ladestopps</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Ladestopps</div>
+              <div class="kpi-value" id="kpiStops">2</div>
+              <div class="kpi-sub" id="kpiChargeTime">Ladezeit: ~44 Min.</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Gesamtzeit</div>
+              <div class="kpi-value" id="kpiTotalTime">7 Std. 49 Min.</div>
+              <div class="kpi-sub" id="kpiDriveTime">Fahrt: ~7 Std. 05 Min.</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Nachgeladene Energie</div>
+              <div class="kpi-value" id="kpiAddedKwh">118,4 kWh</div>
+              <div class="kpi-sub" id="kpiNeedKwh">Bedarf: 144,3 kWh</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Geschätzte Ladekosten</div>
+              <div class="kpi-value" id="kpiCost">58,02 €</div>
+              <div class="kpi-sub" id="kpiPer100">≈ 7,44 € / 100 km</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Stopp-Planung (Start → Laden → Ziel)</span>
+            <span class="chip" id="routeTitleChip">Bielefeld → Grindelwald</span>
+          </div>
+          <div class="stop-list" id="stopList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">400V DC-Ladekurve (Modellverlauf nach SoC)</span>
+            <span class="chip orange" id="peakChip">Peak 236 kW</span>
+          </div>
+          <div class="curve-bars" id="curveBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHARGING STATIONS & TARIFFS -->
+    <section id="tab-stations" class="cockpit-grid hidden">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Ladestation / Wegpunkt speichern</span>
+            <span class="chip">Lokal gespeichert</span>
+          </div>
+          <div class="form-grid-2 control-row">
+            <div class="input-box">
+              <label for="stName">Name / Autobahn / Ort</label>
+              <input id="stName" type="text" placeholder="z. B. A7 Kirchheim oder Ionity..." />
+            </div>
+            <div class="input-box">
+              <label for="stKw">Max. Leistung (kW)</label>
+              <input id="stKw" type="number" min="22" max="400" step="10" value="300" />
+            </div>
+          </div>
+          <div class="form-grid-2 control-row">
+            <div class="input-box">
+              <label for="stProvider">Anbieter / Karte</label>
+              <input id="stProvider" type="text" placeholder="z. B. EnBW / Ionity / Tesla" value="EnBW" />
+            </div>
+            <div class="input-box">
+              <label for="stNote">Notiz (Stalls, Dach, Essen)</label>
+              <input id="stNote" type="text" placeholder="z. B. 8 HPC-Stalls, WC" />
+            </div>
+          </div>
+          <button class="primary-btn" id="addStationBtn">Ladestation hinzufügen</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Gespeicherte Ladepunkte</span>
+            <span class="chip green" id="stationCountChip">0 Einträge</span>
+          </div>
+          <div class="stop-list" id="stationList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 400V SPECS -->
+    <section id="tab-specs" class="cockpit-grid hidden">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">XPeng L03 — 400V Basisdaten</span>
+          <span class="chip">400V System</span>
+        </div>
+        <table class="spec-table" id="specTableLeft"></table>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Hinweise zur 400V-Ladeplanung</span>
+          <span class="chip orange">Praxis-Tipp</span>
+        </div>
+        <table class="spec-table" id="specTableRight"></table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TRIMS = {
+      sr: {
+        name: "RWD Standard Range",
+        grossKwh: 58.2,
+        usableKwh: 57.6,
+        peakDcKw: 193,
+        wltpKm: 445,
+        wltpCons: 15.3,
+        powerLabel: "163 kW / 222 PS · Heckantrieb"
+      },
+      lr: {
+        name: "RWD Long Range",
+        grossKwh: 71.1,
+        usableKwh: 70.4,
+        peakDcKw: 236,
+        wltpKm: 520,
+        wltpCons: 16.0,
+        powerLabel: "183 kW / 249 PS · Heckantrieb"
+      },
+      awd: {
+        name: "AWD Performance",
+        grossKwh: 71.1,
+        usableKwh: 70.4,
+        peakDcKw: 236,
+        wltpKm: 440,
+        wltpCons: 18.4,
+        powerLabel: "317 kW / 431 PS · Allrad (AWD)"
+      }
+    };
+
+    const state = {
+      trim: "lr",
+      startPlace: "Bielefeld",
+      endPlace: "Grindelwald",
+      dist: 780,
+      startSoc: 90,
+      goalSoc: 15,
+      cons: 18.5,
+      targetSoc: 80,
+      chargerKw: 300,
+      avgSpeed: 110,
+      price: 0.49
+    };
+
+    const STORAGE_KEY = "xpeng_l03_stations_v1";
+
+    function getStations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [
+        { id: 1, name: "A3 / A45 Langstrecken-HPC", kw: 300, provider: "EnBW / Ionity", note: "Schneller Stopp auf Nord-Süd-Strecke" },
+        { id: 2, name: "A5 / Basel-Richtung Schnelllader", kw: 250, provider: "Tesla Supercharger / Ionity", note: "Gut geeignet vor der Grenze in die Schweiz" }
+      ];
+    }
+
+    function saveStations(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function socPowerFactor(soc) {
+      if (soc < 15) return 0.78;
+      if (soc < 35) return 0.96;
+      if (soc < 55) return 1.0;
+      if (soc < 70) return 0.84;
+      if (soc < 80) return 0.62;
+      if (soc < 90) return 0.34;
+      return 0.18;
+    }
+
+    function estimateChargeMinutes(fromSoc, toSoc, usableKwh, peakDcKw, chargerKw) {
+      if (toSoc <= fromSoc) return 0;
+      const effectivePeak = Math.min(peakDcKw, chargerKw);
+      const steps = Math.max(1, Math.round((toSoc - fromSoc) / 5));
+      const dSoc = (toSoc - fromSoc) / steps;
+      let totalMinutes = 0;
+
+      for (let i = 0; i < steps; i++) {
+        const midSoc = fromSoc + (i + 0.5) * dSoc;
+        const kwhStep = (dSoc / 100) * usableKwh;
+        const kwStep = Math.max(18, effectivePeak * socPowerFactor(midSoc));
+        totalMinutes += (kwhStep / kwStep) * 60;
+      }
+      return Math.max(4, Math.round(totalMinutes));
+    }
+
+    function formatDuration(totalMin) {
+      const mins = Math.max(0, Math.round(totalMin));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `${m} Min.`;
+      return `${h} Std. ${String(m).padStart(2, "0")} Min.`;
+    }
+
+    function calculatePlan() {
+      const trimObj = TRIMS[state.trim];
+      const usable = trimObj.usableKwh;
+      const kwhPerKm = state.cons / 100;
+      const totalTripKwh = state.dist * kwhPerKm;
+
+      const startKwh = (state.startSoc / 100) * usable;
+      const minArrivalKwh = (10 / 100) * usable; // Safety buffer at charger arrival
+      const goalReserveKwh = (state.goalSoc / 100) * usable;
+
+      const stops = [];
+      let currentDist = 0;
+      let currentSoc = state.startSoc;
+      let totalChargeMinutes = 0;
+      let totalAddedKwh = 0;
+      let stopCounter = 1;
+
+      // Guard against impossible settings
+      const safeTargetSoc = Math.max(state.targetSoc, Math.min(95, state.goalSoc + 15));
+
+      let safetyLoop = 0;
+      while (safetyLoop < 15) {
+        safetyLoop++;
+        const remainingDist = state.dist - currentDist;
+        const kwhNeededToFinish = remainingDist * kwhPerKm + goalReserveKwh;
+        const availableKwhNow = (currentSoc / 100) * usable;
+
+        if (availableKwhNow >= kwhNeededToFinish) {
+          break;
+        }
+
+        // Max energy we can use before dropping below 10% SoC
+        const usableBeforeChargerKwh = Math.max(0.5, availableKwhNow - minArrivalKwh);
+        const legKm = Math.max(25, Math.min(remainingDist - 15, usableBeforeChargerKwh / kwhPerKm));
+        currentDist += legKm;
+
+        const arrivalSoc = Math.max(8, Math.round(currentSoc - ((legKm * kwhPerKm) / usable) * 100));
+        const chargeToSoc = Math.max(arrivalSoc + 10, safeTargetSoc);
+        const addedKwh = ((chargeToSoc - arrivalSoc) / 100) * usable;
+        const chargeMin = estimateChargeMinutes(arrivalSoc, chargeToSoc, usable, trimObj.peakDcKw, state.chargerKw);
+
+        totalChargeMinutes += chargeMin;
+        totalAddedKwh += addedKwh;
+
+        stops.push({
+          index: stopCounter++,
+          km: Math.round(currentDist),
+          arrivalSoc,
+          departureSoc: chargeToSoc,
+          addedKwh: Number(addedKwh.toFixed(1)),
+          chargeMin
+        });
+
+        currentSoc = chargeToSoc;
+      }
+
+      const finalLegKm = Math.max(0, state.dist - currentDist);
+      const endSoc = Math.max(0, Math.round(currentSoc - ((finalLegKm * kwhPerKm) / usable) * 100));
+      const driveMinutes = Math.round((state.dist / state.avgSpeed) * 60);
+      const totalMinutes = driveMinutes + totalChargeMinutes;
+      const estimatedCost = totalAddedKwh * state.price;
+      const costPer100 = (estimatedCost / Math.max(1, state.dist)) * 100;
+
+      return {
+        trimObj,
+        totalTripKwh,
+        stops,
+        endSoc,
+        driveMinutes,
+        totalChargeMinutes,
+        totalMinutes,
+        totalAddedKwh,
+        estimatedCost,
+        costPer100
+      };
+    }
+
+    function render() {
+      const plan = calculatePlan();
+      const { trimObj, stops } = plan;
+
+      document.getElementById("modelSubtitle").textContent =
+        `400V Architektur · ${trimObj.usableKwh.toFixed(1).replace(".", ",")} kWh nutzbar · Max. ${trimObj.peakDcKw} kW DC`;
+      document.getElementById("usableChip").textContent =
+        `${trimObj.usableKwh.toFixed(1).replace(".", ",")} kWh nutzbar`;
+
+      document.getElementById("distVal").textContent = `${state.dist} km`;
+      document.getElementById("startSocVal").textContent = `${state.startSoc} %`;
+      document.getElementById("goalSocVal").textContent = `${state.goalSoc} %`;
+      document.getElementById("consVal").textContent = `${state.cons.toFixed(1).replace(".", ",")} kWh/100km`;
+      document.getElementById("targetSocVal").textContent = `${state.targetSoc} %`;
+      document.getElementById("priceVal").textContent = `${state.price.toFixed(2).replace(".", ",")} €/kWh`;
+
+      const startLabel = state.startPlace.trim() || "Start";
+      const endLabel = state.endPlace.trim() || "Ziel";
+      document.getElementById("routeTitleChip").textContent = `${startLabel} → ${endLabel}`;
+
+      const stopCount = stops.length;
+      document.getElementById("stopsBadge").textContent =
+        stopCount === 0 ? "Ohne Ladestopp" : `${stopCount} ${stopCount === 1 ? "Ladestopp" : "Ladestopps"}`;
+      document.getElementById("kpiStops").textContent = String(stopCount);
+      document.getElementById("kpiChargeTime").textContent = `Ladezeit: ~${plan.totalChargeMinutes} Min.`;
+      document.getElementById("kpiTotalTime").textContent = formatDuration(plan.totalMinutes);
+      document.getElementById("kpiDriveTime").textContent = `Fahrt: ~${formatDuration(plan.driveMinutes)}`;
+      document.getElementById("kpiAddedKwh").textContent = `${plan.totalAddedKwh.toFixed(1).replace(".", ",")} kWh`;
+      document.getElementById("kpiNeedKwh").textContent = `Bedarf: ${plan.totalTripKwh.toFixed(1).replace(".", ",")} kWh`;
+      document.getElementById("kpiCost").textContent = `${plan.estimatedCost.toFixed(2).replace(".", ",")} €`;
+      document.getElementById("kpiPer100").textContent = `≈ ${plan.costPer100.toFixed(2).replace(".", ",")} € / 100 km`;
+
+      // Render Stop Timeline
+      const stopListEl = document.getElementById("stopList");
+      stopListEl.innerHTML = "";
+
+      const startCard = document.createElement("div");
+      startCard.className = "stop-card";
+      startCard.innerHTML = `
+        <div class="stop-index start">S</div>
+        <div>
+          <div class="stop-title">Start: ${escapeHtml(startLabel)}</div>
+          <div class="stop-meta">km 0 · Verbrauch ${state.cons.toFixed(1).replace(".", ",")} kWh/100 km</div>
+        </div>
+        <div class="stop-right">
+          <div class="stop-time" style="color: var(--green);">${state.startSoc} % SoC</div>
+          <div class="stop-soc">Abfahrt</div>
+        </div>
+      `;
+      stopListEl.appendChild(startCard);
+
+      stops.forEach((st) => {
+        const card = document.createElement("div");
+        card.className = "stop-card";
+        card.innerHTML = `
+          <div class="stop-index">${st.index}</div>
+          <div>
+            <div class="stop-title">HPC-Ladestopp #${st.index} (bei ca. ${st.km} km)</div>
+            <div class="stop-meta">+${st.addedKwh.toFixed(1).replace(".", ",")} kWh nachgeladen · Säule bis ${state.chargerKw} kW</div>
+          </div>
+          <div class="stop-right">
+            <div class="stop-time">~${st.chargeMin} Min.</div>
+            <div class="stop-soc">${st.arrivalSoc}% → ${st.departureSoc}% SoC</div>
+          </div>
+        `;
+        stopListEl.appendChild(card);
+      });
+
+      const goalCard = document.createElement("div");
+      goalCard.className = "stop-card";
+      goalCard.innerHTML = `
+        <div class="stop-index goal">Z</div>
+        <div>
+          <div class="stop-title">Ziel: ${escapeHtml(endLabel)}</div>
+          <div class="stop-meta">Gesamtdistanz ${state.dist} km · Reserveziel ${state.goalSoc}%</div>
+        </div>
+        <div class="stop-right">
+          <div class="stop-time">${plan.endSoc} % SoC</div>
+          <div class="stop-soc">Ankunft</div>
+        </div>
+      `;
+      stopListEl.appendChild(goalCard);
+
+      // Render 400V Curve
+      const effectivePeak = Math.min(trimObj.peakDcKw, state.chargerKw);
+      document.getElementById("peakChip").textContent = `Max. ${effectivePeak} kW`;
+      const buckets = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+      const curveEl = document.getElementById("curveBars");
+      curveEl.innerHTML = "";
+
+      buckets.forEach((soc) => {
+        const kw = Math.round(effectivePeak * socPowerFactor(soc));
+        const pct = Math.max(12, Math.round((kw / Math.max(1, trimObj.peakDcKw)) * 100));
+        const col = document.createElement("div");
+        col.className = "curve-col";
+        col.innerHTML = `
+          <div class="curve-lbl">${kw}</div>
+          <div class="curve-bar" style="height: ${pct}%;"></div>
+          <div class="curve-lbl">${soc}%</div>
+        `;
+        curveEl.appendChild(col);
+      });
+
+      // Render Spec Tables
+      document.getElementById("specTableLeft").innerHTML = `
+        <tr><td>Variante</td><td>${trimObj.name}</td></tr>
+        <tr><td>Antrieb / Leistung</td><td>${trimObj.powerLabel}</td></tr>
+        <tr><td>Batterie (brutto / nutzbar)</td><td>${trimObj.grossKwh} kWh / ${trimObj.usableKwh} kWh</td></tr>
+        <tr><td>Architektur</td><td>400 Volt (LFP)</td></tr>
+        <tr><td>Max. DC-Ladeleistung</td><td>${trimObj.peakDcKw} kW (10–80% ca. 20–22 Min.)</td></tr>
+        <tr><td>AC-Bordlader</td><td>11 kW (3-phasig)</td></tr>
+      `;
+
+      document.getElementById("specTableRight").innerHTML = `
+        <tr><td>WLTP-Richtwert</td><td>${trimObj.wltpKm} km (${trimObj.wltpCons} kWh/100 km)</td></tr>
+        <tr><td>Autobahn-Sweetspot</td><td>Laden meist bis ca. 70–80 % SoC</td></tr>
+        <tr><td>400V-Verhalten über 80 %</td><td>Leistung sinkt spürbar, längeres Warten</td></tr>
+        <tr><td>iPad-Nutzung</td><td>Querformat mit 2-Spalten-Cockpit</td></tr>
+      `;
+    }
+
+    function renderStations() {
+      const list = getStations();
+      const container = document.getElementById("stationList");
+      document.getElementById("stationCountChip").textContent = `${list.length} Einträge`;
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="stop-meta">Noch keine Ladestationen gespeichert.</div>`;
+        return;
+      }
+
+      list.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "station-item";
+        div.innerHTML = `
+          <div>
+            <div class="stop-title">${escapeHtml(item.name)} · ${item.kw} kW</div>
+            <div class="stop-meta">${escapeHtml(item.provider)}${item.note ? " · " + escapeHtml(item.note) : ""}</div>
+          </div>
+          <button class="danger-btn" data-del="${item.id}">Löschen</button>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-del"));
+          const next = getStations().filter((x) => x.id !== id);
+          saveStations(next);
+          renderStations();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Trim buttons
+    document.querySelectorAll("#trimSelector .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#trimSelector .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.trim = btn.dataset.trim;
+        render();
+      });
+    });
+
+    // Main tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("tab-route").classList.toggle("hidden", target !== "route");
+        document.getElementById("tab-stations").classList.toggle("hidden", target !== "stations");
+        document.getElementById("tab-specs").classList.toggle("hidden", target !== "specs");
+      });
+    });
+
+    // Sliders & inputs
+    document.getElementById("startPlace").addEventListener("input", (e) => {
+      state.startPlace = e.target.value;
+      render();
+    });
+    document.getElementById("endPlace").addEventListener("input", (e) => {
+      state.endPlace = e.target.value;
+      render();
+    });
+
+    document.getElementById("distRange").addEventListener("input", (e) => {
+      state.dist = Number(e.target.value);
+      render();
+    });
+    document.querySelectorAll("[data-dist]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.dist = Number(btn.dataset.dist);
+        document.getElementById("distRange").value = state.dist;
+        render();
+      });
+    });
+
+    document.getElementById("startSocRange").addEventListener("input", (e) => {
+      state.startSoc = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById("goalSocRange").addEventListener("input", (e) => {
+      state.goalSoc = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById("consRange").addEventListener("input", (e) => {
+      state.cons = Number(e.target.value);
+      render();
+    });
+    document.querySelectorAll("[data-cons]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cons = Number(btn.dataset.cons);
+        document.getElementById("consRange").value = state.cons;
+        render();
+      });
+    });
+
+    document.getElementById("targetSocRange").addEventListener("input", (e) => {
+      state.targetSoc = Number(e.target.value);
+      render();
+    });
+    document.querySelectorAll("[data-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.targetSoc = Number(btn.dataset.target);
+        document.getElementById("targetSocRange").value = state.targetSoc;
+        render();
+      });
+    });
+
+    document.getElementById("chargerKw").addEventListener("change", (e) => {
+      state.chargerKw = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById("avgSpeed").addEventListener("change", (e) => {
+      state.avgSpeed = Number(e.target.value);
+      render();
+    });
+
+    document.getElementById("priceRange").addEventListener("input", (e) => {
+      state.price = Number(e.target.value);
+      render();
+    });
+    document.querySelectorAll("[data-price]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.price = Number(btn.dataset.price);
+        document.getElementById("priceRange").value = state.price;
+        render();
+      });
+    });
+
+    document.getElementById("addStationBtn").addEventListener("click", () => {
+      const nameEl = document.getElementById("stName");
+      const kwEl = document.getElementById("stKw");
+      const provEl = document.getElementById("stProvider");
+      const noteEl = document.getElementById("stNote");
+
+      const name = nameEl.value.trim();
+      if (!name) return;
+
+      const list = getStations();
+      list.unshift({
+        id: Date.now(),
+        name,
+        kw: Number(kwEl.value) || 150,
+        provider: provEl.value.trim() || "HPC",
+        note: noteEl.value.trim()
+      });
+      saveStations(list);
+      nameEl.value = "";
+      noteEl.value = "";
+      renderStations();
+    });
+
+    render();
+    renderStations();
+  </script>
+</body>
+</html>
